@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popigram Chat</title>
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* Vibrant colorful gradient canvas so the glass can reflect it */
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 20%, #a1c4fd 60%, #c2e9fb 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 10px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Smartphone Container Simulation */
+        .phone-container {
+            width: 100%;
+            max-width: 400px;
+            height: 85vh;
+            min-height: 650px;
+            /* 50% Translucent white glass panel */
+            background: rgba(255, 255, 255, 0.25);
+            /* Heavy backdrop blur effect */
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            /* Smooth fluid curves */
+            border-radius: 32px;
+            /* Thin, crisp, light-catching glass border */
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* App Header */
+        .app-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Brand Logo: Glassy P Puzzle Icon Shape */
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 22px;
+            color: #4a5568;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 20px;
+            color: #1a202c;
+            letter-spacing: -0.5px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #34c759;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #34c759;
+        }
+
+        /* Chat Messages Area */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Scrollbar styling for a cleaner look */
+        .chat-body::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        /* Message Bubble Styles */
+        .message {
+            max-width: 75%;
+            padding: 12px 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            /* Sharp solid text visibility inside glass layers */
+            color: #1a202c; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Incoming Glass Bubble */
+        .message.incoming {
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px 20px 20px 4px;
+            align-self: flex-start;
+        }
+
+        /* Outgoing Glass Bubble */
+        .message.outgoing {
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px 20px 4px 20px;
+            align-self: flex-end;
+        }
+
+        .time-stamp {
+            display: block;
+            font-size: 10px;
+            color: #718096;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Bottom Input Bar Container */
+        .chat-footer {
+            padding: 16px 20px 24px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Glass Input Box */
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            font-size: 15px;
+            color: #1a202c;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input::placeholder {
+            color: #718096;
+        }
+
+        .chat-input:focus {
+            background: rgba(255, 255, 255, 0.6);
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Fluid Rounded Send Button */
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .send-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .send-btn svg {
+            fill: #2d3748;
+            margin-left: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand-section">
+                <!-- Our Glass P Logo Shape -->
+                <div class="brand-logo">P</div>
+                <div class="brand-name">Popigram</div>
+            </div>
+            <div class="status-dot"></div>
+        </header>
+
+        <!-- Chat History -->
+        <main class="chat-body" id="chatBody">
+            <div class="message incoming">
+                Hey there! Welcome to Popigram. Check out this liquid glass layout.
+                <span class="time-stamp">2:54 AM</span>
+            </div>
+            <div class="message outgoing">
+                Wow, this looks premium! The text stands out perfectly over the glass panels.
+                <span class="time-stamp">2:55 AM</span>
+            </div>
+            <div class="message incoming">
+                Type a message below to test out the input functionality live!
+                <span class="time-stamp">2:55 AM</span>
+            </div>
+        </main>
+
+        <!-- Input Footer -->
+        <footer class="chat-footer">
+            <div class="input-container">
+                <input type="text" class="chat-input" id="messageInput" placeholder="Type a message..." autocomplete="off">
+                <button class="send-btn" id="sendBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript for Live Testing Interface -->
+    <script>
+        const chatBody = document.getElementById('chatBody');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text === '') return;
+
+            // Create Outgoing Message Bubble
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message outgoing';
+            
+            // Set current time
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            const timeString = `${hours}:${minutes} ${ampm}`;
+
+            msgDiv.innerHTML = `${text}<span class="time-stamp">${timeString}</span>`;
+            
+            // Append and Scroll
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+            
+            // Clear Input field
+            messageInput.value = '';
+        }
+
+        // Trigger on click or Enter key press
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
